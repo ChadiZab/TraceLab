@@ -1,0 +1,23 @@
+{
+  "name": "tracelab",
+  "version": "0.1.0",
+  "description": "AI-powered local observability workspace for tracing, debugging, and understanding application behavior in real time.",
+  "private": true,
+  "packageManager": "pnpm@9.15.4",
+  "scripts": {
+    "dev": "pnpm --parallel --filter @tracelab/api --filter @tracelab/web dev",
+    "dev:api": "pnpm --filter @tracelab/api dev",
+    "dev:web": "pnpm --filter @tracelab/web dev",
+    "build": "pnpm -r build",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "format": "prettier --write \"**/*.{ts,tsx,js,json,md,css,prisma}\"",
+    "db:migrate": "pnpm --filter @tracelab/api db:migrate",
+    "db:generate": "pnpm --filter @tracelab/api db:generate"
+  },
+  "devDependencies": {
+    "@tracelab/eslint-config": "workspace:*",
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.3"
+  }
+}

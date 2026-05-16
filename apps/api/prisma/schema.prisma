@@ -1,0 +1,97 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum WorkspaceRole {
+  OWNER
+  MEMBER
+}
+
+model User {
+  id           String            @id @default(cuid())
+  email        String            @unique
+  name         String?
+  passwordHash String
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  memberships  WorkspaceMember[]
+  traces       Trace[]
+
+  @@map("users")
+}
+
+model Workspace {
+  id          String            @id @default(cuid())
+  name        String
+  slug        String            @unique
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  members     WorkspaceMember[]
+
+  @@map("workspaces")
+}
+
+model WorkspaceMember {
+  id          String        @id @default(cuid())
+  role        WorkspaceRole @default(MEMBER)
+  createdAt   DateTime      @default(now())
+  userId      String
+  workspaceId String
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace   Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, workspaceId])
+  @@index([workspaceId])
+  @@map("workspace_members")
+}
+
+model Trace {
+  id           String      @id @default(cuid())
+  method       String
+  route        String
+  statusCode   Int
+  durationMs   Int
+  timestamp    DateTime    @default(now())
+  errorMessage String?
+  service      String      @default("demo-api")
+  userId       String
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  spans        TraceSpan[]
+  logs         TraceLog[]
+
+  @@index([userId])
+  @@index([timestamp])
+  @@index([statusCode])
+  @@map("traces")
+}
+
+model TraceSpan {
+  id         String @id @default(cuid())
+  name       String
+  startMs    Int
+  durationMs Int
+  status     String @default("ok")
+  traceId    String
+  trace      Trace  @relation(fields: [traceId], references: [id], onDelete: Cascade)
+
+  @@index([traceId])
+  @@map("trace_spans")
+}
+
+model TraceLog {
+  id       String   @id @default(cuid())
+  level    String
+  message  String
+  offsetMs Int
+  timestamp DateTime @default(now())
+  traceId  String
+  trace    Trace    @relation(fields: [traceId], references: [id], onDelete: Cascade)
+
+  @@index([traceId])
+  @@map("trace_logs")
+}

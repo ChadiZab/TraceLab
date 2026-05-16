@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --background: #07090d;
+  --foreground: #eef2f8;
+  --muted: #8f9bad;
+  --panel: #0d1118;
+  --panel-strong: #111722;
+  --border: #222b38;
+  --accent: #ff6b35;
+  --accent-soft: rgba(255, 107, 53, 0.14);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+body {
+  margin: 0;
+}
+
+button,
+input {
+  font: inherit;
+}
